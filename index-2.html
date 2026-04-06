@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LVN Pro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#03040a">
+<title>LVN Pro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2303040a'/%3E%3Ctext x='90' y='118' font-family='Arial Black' font-size='72' font-weight='900' fill='%2300d4ff' text-anchor='middle'%3ELVN%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03040a;--bg2:#070810;--bg3:#0a0c16;--bg4:#0e1020;
+  --glass:rgba(255,255,255,0.03);--glass2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);--border2:rgba(0,212,255,0.2);
+  --glow:#00d4ff;--glow2:#7c3aed;--green:#00ff88;--red:#ff3366;
+  --gold:#f59e0b;--orange:#f97316;
+  --text:#f0f4ff;--sub:#4a5568;--muted:#1e2235;
+  --blur:blur(20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;display:flex;flex-direction:column;position:relative;}
+
+/* ── AMBIENT BG ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 100% 60% at 10% 0%,rgba(0,212,255,0.06) 0%,transparent 60%),
+    radial-gradient(ellipse 80% 50% at 90% 100%,rgba(124,58,237,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 50%,rgba(0,255,136,0.02) 0%,transparent 70%);
+  pointer-events:none;}
+body::after{content:'';position:fixed;inset:0;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(0,212,255,0.012) 40px,rgba(0,212,255,0.012) 41px),
+             repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(0,212,255,0.008) 40px,rgba(0,212,255,0.008) 41px);
+  pointer-events:none;}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.8s ease;}
+#splash.hide{opacity:0;pointer-events:none;}
+.splash-ring{width:90px;height:90px;border-radius:50%;border:1px solid rgba(0,212,255,0.2);display:flex;align-items:center;justify-content:center;position:relative;}
+.splash-ring::before{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid transparent;border-top-color:var(--glow);border-right-color:var(--glow2);animation:spinRing 2s linear infinite;}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.splash-logo{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(--glow),var(--glow2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.splash-wordmark{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;letter-spacing:6px;background:linear-gradient(135deg,#fff 0%,var(--glow) 50%,var(--glow2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.splash-sub{font-size:10px;letter-spacing:5px;color:var(--sub);text-transform:uppercase;}
+.splash-bar{width:100px;height:1px;background:var(--muted);border-radius:1px;overflow:hidden;}
+.splash-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--glow),var(--glow2));animation:splashLoad 2.2s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes splashLoad{0%{width:0%}70%{width:80%}100%{width:100%}}
+
+/* ── NAV ── */
+nav{position:relative;z-index:100;flex-shrink:0;
+  background:rgba(7,8,16,0.85);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-bottom:1px solid var(--border);
+  display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+nav::-webkit-scrollbar{display:none;}
+.nav-tab{flex:1;min-width:60px;padding:13px 8px 11px;border:none;background:transparent;color:var(--sub);
+  font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;letter-spacing:1px;
+  cursor:pointer;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;}
+.nav-icon{font-size:17px;transition:filter 0.3s;}
+.nav-tab.active{color:var(--glow);}
+.nav-tab.active .nav-icon{filter:drop-shadow(0 0 6px var(--glow));}
+.nav-tab.active::after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--glow),var(--glow2),transparent);
+  border-radius:1px;box-shadow:0 0 8px var(--glow);}
+
+/* ── PAGES ── */
+.pages{flex:1;overflow:hidden;position:relative;z-index:1;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;
+  transition:opacity 0.3s ease;padding-bottom:40px;-webkit-overflow-scrolling:touch;}
+.page::-webkit-scrollbar{display:none;}
+.page.active{opacity:1;pointer-events:all;}
+
+/* ── GLASS CARD ── */
+.glass{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--border);border-radius:16px;}
+.glass2{background:var(--glass2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,0.1);border-radius:16px;}
+.glow-border{border-color:rgba(0,212,255,0.25);box-shadow:0 0 20px rgba(0,212,255,0.06),inset 0 0 20px rgba(0,212,255,0.02);}
+
+/* ── PAGE HEADER ── */
+.page-header{padding:28px 20px 22px;margin-bottom:0;position:relative;}
+.eyebrow{font-size:9px;letter-spacing:6px;color:var(--glow);margin-bottom:10px;display:flex;align-items:center;gap:8px;text-transform:uppercase;opacity:0.8;}
+.eyebrow-dot{width:4px;height:4px;border-radius:50%;background:var(--glow);box-shadow:0 0 6px var(--glow);}
+.page-title{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(135deg,#fff 0%,var(--glow) 60%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1;margin-bottom:6px;}
+.page-sub{font-size:11px;color:var(--sub);letter-spacing:1px;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 10px rgba(0,212,255,0.2)}50%{box-shadow:0 0 25px rgba(0,212,255,0.5)}}
+@keyframes scan{from{transform:translateY(-10px)}to{transform:translateY(300px)}}
+
+/* ══════════ CHECKLIST ══════════ */
+.timer-pill{display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:0 20px 20px;padding:10px 20px;
+  background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);
+  border-radius:40px;font-size:12px;color:var(--sub);}
+.t-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.2s infinite;}
+.t-val{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--text);letter-spacing:3px;}
+
+.prog-wrap{padding:0 20px;margin-bottom:24px;}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.prog-num{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;line-height:1;background:linear-gradient(135deg,#fff,var(--glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.prog-num span{font-size:12px;color:var(--sub);font-weight:400;-webkit-text-fill-color:var(--sub);}
+.prog-pct{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--sub);transition:color 0.4s;}
+.prog-track{height:2px;background:var(--muted);border-radius:2px;margin-bottom:10px;overflow:visible;position:relative;}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--glow),var(--glow2));transition:width 0.5s cubic-bezier(.4,0,.2,1);position:relative;box-shadow:0 0 10px var(--glow);}
+.prog-fill::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:var(--glow2);box-shadow:0 0 12px var(--glow2);}
+.prog-segs{display:flex;gap:3px;}
+.seg{flex:1;height:2px;border-radius:1px;background:var(--muted);transition:all 0.3s;}
+.seg.on{background:var(--green);box-shadow:0 0 4px var(--green);}
+
+.phases{padding:0 20px;display:flex;flex-direction:column;gap:10px;}
+.phase-card{background:rgba(255,255,255,0.025);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  transition:border-color 0.3s,box-shadow 0.3s;position:relative;}
+.phase-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--c),transparent);opacity:0.4;transition:opacity 0.3s;}
+.phase-card.complete{border-color:color-mix(in srgb,var(--c) 30%,transparent);
+  box-shadow:0 0 20px color-mix(in srgb,var(--c) 8%,transparent),inset 0 0 30px color-mix(in srgb,var(--c) 2%,transparent);}
+.phase-card.complete::before{opacity:1;}
+.phase-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 14px 20px;cursor:pointer;user-select:none;}
+.phase-hdr-l{display:flex;align-items:center;gap:12px;}
+.phase-n{font-family:'Orbitron',sans-serif;font-size:18px;color:var(--c);opacity:0.18;line-height:1;transition:opacity 0.3s;min-width:22px;}
+.phase-card.complete .phase-n{opacity:0.9;}
+.phase-icon{font-size:18px;}
+.phase-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text);text-transform:uppercase;}
+.phase-badge{font-size:9px;letter-spacing:2px;color:var(--c);opacity:0;transition:opacity 0.3s;font-weight:700;
+  padding:3px 10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);
+  border-radius:20px;background:color-mix(in srgb,var(--c) 8%,transparent);}
+.phase-card.complete .phase-badge{opacity:1;}
+.phase-body{padding:4px 16px 16px 20px;}
+
+.check-item{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:6px;
+  border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid var(--border);
+  cursor:pointer;transition:all 0.2s;user-select:none;}
+.check-item:last-child{margin-bottom:0;}
+.check-item:active{transform:scale(0.985);}
+.check-item.on{background:color-mix(in srgb,var(--c) 5%,transparent);border-color:color-mix(in srgb,var(--c) 25%,transparent);}
+.box{width:26px;height:26px;min-width:26px;border-radius:8px;border:1.5px solid var(--border);
+  background:transparent;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#000;font-weight:900;transition:all 0.2s;}
+.check-item.on .box{background:var(--c);border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent);}
+.box-chk{opacity:0;transform:scale(0.3);transition:all 0.15s;}
+.check-item.on .box-chk{opacity:1;transform:scale(1);}
+.check-label{font-size:13px;line-height:1.4;color:var(--sub);transition:all 0.2s;flex:1;}
+.check-item.on .check-label{color:var(--text);text-decoration:line-through;opacity:0.6;}
+.phase-notes{margin-top:12px;}
+.notes-lbl{font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:6px;text-transform:uppercase;}
+.notes-ta{width:100%;background:rgba(255,255,255,0.02);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:12px;padding:10px 12px;resize:none;min-height:52px;outline:none;transition:border 0.2s;}
+.notes-ta:focus{border-color:rgba(0,212,255,0.3);}
+.notes-ta::placeholder{color:var(--sub);}
+
+.final-card{margin:20px 20px 0;padding:24px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(0,255,136,0.05),rgba(0,212,255,0.05));
+  border:1px solid rgba(0,255,136,0.2);display:none;animation:fadeUp 0.4s ease;}
+.final-card.show{display:block;}
+.final-hdr{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.final-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:glow-pulse 2s infinite;}
+.final-title{font-family:'Orbitron',sans-serif;font-size:18px;color:var(--green);letter-spacing:2px;}
+.final-sub{font-size:11px;color:var(--sub);margin-bottom:18px;line-height:1.6;}
+.final-log-lbl{font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:8px;text-transform:uppercase;}
+.final-log{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:13px;padding:12px;resize:none;min-height:64px;outline:none;margin-bottom:14px;}
+.btn-enter{width:100%;padding:16px;background:linear-gradient(135deg,var(--green),var(--glow));
+  border:none;border-radius:12px;color:#000;font-family:'Orbitron',sans-serif;
+  font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;margin-bottom:10px;
+  box-shadow:0 4px 24px rgba(0,255,136,0.25);}
+.btn-sec{width:100%;padding:13px;background:transparent;border:1px solid var(--border);
+  border-radius:12px;color:var(--sub);font-family:'Space Grotesk',sans-serif;
+  font-size:11px;letter-spacing:2px;cursor:pointer;transition:border-color 0.2s;}
+.btn-sec:hover{border-color:var(--sub);}
+
+.success-card{margin:20px 20px 0;text-align:center;padding:40px 20px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(0,255,136,0.04),rgba(0,212,255,0.04));
+  border:1px solid rgba(0,255,136,0.15);display:none;animation:fadeUp 0.5s ease;}
+.success-card.show{display:block;}
+.suc-icon{font-size:52px;margin-bottom:14px;filter:drop-shadow(0 0 12px rgba(0,255,136,0.4));}
+.suc-title{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;letter-spacing:3px;color:var(--green);margin-bottom:12px;}
+.suc-stats{display:flex;gap:10px;justify-content:center;margin:14px 0;}
+.stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:10px;color:var(--sub);letter-spacing:1px;}
+.stat b{display:block;font-size:17px;font-weight:700;color:var(--text);margin-top:3px;font-family:'Orbitron',sans-serif;}
+.suc-log{background:rgba(255,255,255,0.03);border-radius:10px;padding:12px;font-size:12px;color:var(--sub);margin:12px 0 16px;text-align:left;display:none;border:1px solid var(--border);}
+.suc-note{font-size:11px;color:var(--sub);margin-bottom:22px;line-height:2;}
+.btn-new{padding:13px 32px;background:transparent;border:1px solid rgba(0,212,255,0.3);border-radius:12px;
+  color:var(--glow);font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:3px;cursor:pointer;box-shadow:0 0 20px rgba(0,212,255,0.08);}
+
+/* ══════════ AI GRADER ══════════ */
+.api-key-wrap{margin-bottom:16px;padding:16px;
+  background:rgba(124,58,237,0.05);border:1px solid rgba(124,58,237,0.2);border-radius:14px;}
+.api-key-lbl{font-size:9px;letter-spacing:3px;color:var(--glow2);margin-bottom:8px;text-transform:uppercase;}
+.api-key-row{display:flex;gap:8px;}
+.api-key-input{flex:1;background:rgba(255,255,255,0.03);border:1px solid rgba(124,58,237,0.3);
+  border-radius:10px;color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:12px;padding:11px 14px;outline:none;transition:border-color 0.2s;}
+.api-key-input:focus{border-color:rgba(124,58,237,0.6);}
+.api-key-input::placeholder{color:var(--sub);}
+.btn-eye{padding:11px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;color:var(--sub);cursor:pointer;font-size:15px;}
+.api-key-hint{font-size:10px;color:var(--sub);margin-top:8px;line-height:1.6;}
+
+.upload-zone{border:2px dashed rgba(124,58,237,0.3);border-radius:16px;padding:36px 20px;
+  text-align:center;cursor:pointer;margin-bottom:16px;
+  background:rgba(124,58,237,0.03);transition:all 0.2s;position:relative;overflow:hidden;}
+.upload-zone::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(transparent,rgba(124,58,237,0.05),transparent);
+  animation:spinRing 6s linear infinite;pointer-events:none;}
+.upload-zone:active{border-color:rgba(124,58,237,0.6);background:rgba(124,58,237,0.08);}
+.upload-icon{font-size:44px;margin-bottom:12px;filter:drop-shadow(0 0 10px rgba(124,58,237,0.4));}
+.upload-title{font-size:14px;font-weight:700;color:var(--glow2);margin-bottom:6px;letter-spacing:1px;}
+.upload-sub{font-size:11px;color:var(--sub);line-height:1.7;}
+
+.chart-preview{width:100%;border-radius:14px;border:1px solid var(--border);max-height:240px;object-fit:contain;background:#000;display:none;margin-bottom:14px;box-shadow:0 8px 32px rgba(0,0,0,0.4);}
+.chart-preview.show{display:block;}
+.btn-grade{width:100%;padding:16px;background:linear-gradient(135deg,var(--glow2),var(--glow));
+  border:none;border-radius:14px;color:#fff;font-family:'Orbitron',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;display:none;margin-bottom:10px;
+  box-shadow:0 4px 24px rgba(124,58,237,0.3);}
+.btn-grade.show{display:block;}
+.btn-reup{width:100%;padding:12px;background:transparent;border:1px solid var(--border);
+  border-radius:12px;color:var(--sub);font-family:'Space Grotesk',sans-serif;
+  font-size:11px;letter-spacing:1px;cursor:pointer;display:none;}
+.btn-reup.show{display:block;}
+
+.ai-loading{text-align:center;padding:48px 0;display:none;}
+.ai-loading.show{display:block;}
+.ai-spinner{width:50px;height:50px;border:2px solid var(--muted);border-top-color:var(--glow2);
+  border-right-color:var(--glow);border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 16px;}
+.loading-txt{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--sub);letter-spacing:4px;}
+
+.ai-result{display:none;}
+.ai-result.show{display:block;animation:fadeUp 0.4s ease;}
+.grade-badge{display:flex;align-items:center;gap:18px;padding:20px;border-radius:16px;margin-bottom:16px;}
+.grade-letter{font-family:'Orbitron',sans-serif;font-size:60px;line-height:1;font-weight:900;}
+.grade-label{font-size:16px;font-weight:700;margin-bottom:4px;letter-spacing:1px;}
+.grade-sub{font-size:11px;color:var(--sub);margin-bottom:6px;}
+.grade-total{font-size:12px;color:var(--sub);}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.chip{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--text);}
+.bd-title{font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:14px;text-transform:uppercase;}
+.criterion{margin-bottom:14px;}
+.crit-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.crit-name{font-size:12px;color:var(--text);font-weight:600;}
+.crit-score{font-size:13px;font-weight:700;font-family:'Orbitron',sans-serif;}
+.crit-track{height:3px;background:var(--muted);border-radius:2px;margin-bottom:5px;}
+.crit-fill{height:3px;border-radius:2px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
+.crit-note{font-size:11px;color:var(--sub);line-height:1.5;}
+.verdict-box{border-radius:14px;padding:16px;margin-bottom:14px;
+  border-left:3px solid var(--glow2);background:rgba(124,58,237,0.06);}
+.verdict-lbl{font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:8px;text-transform:uppercase;}
+.verdict-txt{font-size:13px;color:var(--text);line-height:1.8;}
+.kv-row{display:flex;gap:10px;margin-bottom:16px;}
+.kv-card{flex:1;background:rgba(255,255,255,0.025);border-radius:12px;padding:14px;border:1px solid var(--border);}
+.kv-lbl{font-size:9px;letter-spacing:2px;color:var(--sub);margin-bottom:8px;text-transform:uppercase;}
+.kv-val{font-size:12px;line-height:1.5;font-weight:500;}
+.btn-regrade{width:100%;padding:13px;background:transparent;
+  border:1px solid rgba(124,58,237,0.3);border-radius:12px;color:var(--glow2);
+  font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;}
+.grader-how{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:4px;}
+.grader-how-title{font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:12px;text-transform:uppercase;}
+.grader-how-body{font-size:12px;color:var(--sub);line-height:2.4;}
+
+/* ══════════ RISK CALC ══════════ */
+.calc-field{margin-bottom:14px;}
+.calc-lbl{font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:7px;text-transform:uppercase;}
+.calc-input{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:12px;color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:16px;font-weight:500;padding:13px 16px;outline:none;transition:border-color 0.2s;}
+.calc-input:focus{border-color:rgba(249,115,22,0.4);box-shadow:0 0 0 2px rgba(249,115,22,0.06);}
+.calc-result{background:linear-gradient(135deg,rgba(249,115,22,0.05),rgba(245,158,11,0.05));
+  border:1px solid rgba(249,115,22,0.2);border-radius:16px;padding:18px;
+  margin-top:4px;display:none;animation:fadeUp 0.3s ease;}
+.calc-result.show{display:block;}
+.calc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.calc-row:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.calc-rl{font-size:12px;color:var(--sub);}
+.calc-rv{font-size:18px;font-weight:700;color:var(--orange);font-family:'Orbitron',sans-serif;}
+
+/* ══════════ JOURNAL ══════════ */
+.journal-empty{text-align:center;padding:60px 20px;color:var(--sub);}
+.je-icon{font-size:44px;margin-bottom:16px;filter:drop-shadow(0 0 10px rgba(245,158,11,0.2));}
+.je-text{font-size:12px;line-height:2;letter-spacing:0.5px;}
+.trade-card{background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:12px;animation:fadeUp 0.3s ease;transition:border-color 0.2s;}
+.trade-card:hover{border-color:rgba(0,212,255,0.2);}
+.trade-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.trade-date{font-size:10px;color:var(--sub);}
+.trade-score{font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:20px;}
+.trade-log{font-size:12px;color:var(--text);line-height:1.6;margin-bottom:10px;}
+.trade-meta{display:flex;gap:8px;flex-wrap:wrap;}
+.trade-tag{font-size:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:3px 10px;color:var(--sub);}
+.btn-clear{width:100%;padding:12px;background:transparent;border:1px solid rgba(255,51,102,0.2);border-radius:12px;color:rgba(255,51,102,0.5);font-size:11px;cursor:pointer;margin-top:8px;letter-spacing:1px;}
+
+/* ══════════ LEARN ══════════ */
+.learn-pills{display:flex;gap:8px;overflow-x:auto;padding:0 20px 16px;-webkit-overflow-scrolling:touch;}
+.learn-pills::-webkit-scrollbar{display:none;}
+.ch-pill{flex:0 0 auto;padding:8px 16px;border-radius:24px;border:1px solid var(--border);
+  background:transparent;color:var(--sub);font-family:'Space Grotesk',sans-serif;
+  font-size:11px;font-weight:600;cursor:pointer;transition:all 0.25s;white-space:nowrap;}
+.ch-pill.active{border-color:var(--c,#00d4ff);color:var(--c,#00d4ff);
+  background:color-mix(in srgb,var(--c,#00d4ff) 10%,transparent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--c,#00d4ff) 20%,transparent);}
+.ch-sect{display:none;padding:0 20px;}
+.ch-sect.active{display:block;animation:fadeUp 0.3s ease;}
+
+.lcard{background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;}
+.lcard-title{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--text);margin-bottom:12px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.lcard-body{font-size:13px;color:var(--sub);line-height:1.9;}
+.lcard-body strong{color:var(--text);font-weight:600;}
+.lcard-body em{color:var(--glow);font-style:normal;}
+
+.lhl{border-left:2px solid var(--hc,#00d4ff);padding:10px 14px;margin:12px 0;
+  background:color-mix(in srgb,var(--hc,#00d4ff) 4%,transparent);
+  border-radius:0 10px 10px 0;font-size:12px;color:var(--sub);line-height:1.7;}
+.lhl strong{color:var(--text);}
+
+.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.concept-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.cc-icon{font-size:24px;margin-bottom:8px;}
+.cc-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text);margin-bottom:5px;text-transform:uppercase;}
+.cc-body{font-size:11px;color:var(--sub);line-height:1.6;}
+
+/* ── INTERACTIVE DIAGRAM ── */
+.diag-wrap{background:rgba(255,255,255,0.015);border:1px solid var(--border);border-radius:16px;margin-bottom:16px;overflow:hidden;}
+.diag-header{padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center;}
+.diag-title{font-size:9px;letter-spacing:3px;color:var(--sub);text-transform:uppercase;}
+.diag-tabs{display:flex;gap:6px;}
+.diag-tab{padding:5px 12px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--sub);font-size:10px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;font-family:'Space Grotesk',sans-serif;}
+.diag-tab.active{border-color:var(--glow);color:var(--glow);background:rgba(0,212,255,0.08);}
+.diag-canvas{padding:16px;}
+.diag-legend{display:flex;gap:14px;padding:0 16px 14px;flex-wrap:wrap;}
+.dl-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sub);}
+.dl-dot{width:8px;height:8px;border-radius:50%;}
+
+.diagram-svg{display:block;overflow:visible;}
+
+/* timing grid */
+.time-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.time-row{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,0.02);border-radius:12px;padding:12px 14px;border:1px solid var(--border);}
+.tbadge{font-size:9px;font-weight:700;letter-spacing:1px;padding:4px 8px;border-radius:8px;white-space:nowrap;margin-top:1px;}
+.tbadge.prime{background:rgba(0,255,136,0.12);color:#00ff88;border:1px solid rgba(0,255,136,0.2);}
+.tbadge.strong{background:rgba(0,212,255,0.12);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+.tbadge.mod{background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.2);}
+.tbadge.avoid{background:rgba(255,51,102,0.12);color:#ff3366;border:1px solid rgba(255,51,102,0.2);}
+.tperiod{font-size:11px;font-weight:700;color:var(--text);min-width:86px;}
+.tdesc{font-size:11px;color:var(--sub);line-height:1.5;}
+
+.psych-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;}
+.psych-q{font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.5;}
+.psych-a{font-size:12px;color:var(--sub);line-height:1.8;}
+
+.qref-table{width:100%;border-collapse:collapse;margin-bottom:4px;}
+.qref-table th{font-size:9px;letter-spacing:3px;color:var(--sub);text-align:left;padding:9px 0;border-bottom:1px solid var(--border);text-transform:uppercase;}
+.qref-table td{font-size:12px;padding:10px 0;border-bottom:1px solid var(--border);color:var(--sub);}
+.qref-table td:last-child{text-align:right;color:var(--text);font-weight:700;}
+.qref-table tr:last-child td{border-bottom:none;}
+
+.patt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.patt-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;transition:border-color 0.2s;}
+.patt-card:hover{border-color:rgba(0,212,255,0.2);}
+.patt-name{font-size:10px;font-weight:700;color:var(--text);margin:8px 0 3px;letter-spacing:1px;}
+.patt-rating{font-size:11px;margin-bottom:3px;}
+.patt-dir{font-size:10px;color:var(--sub);}
+
+.rule-list{list-style:none;}
+.rule-list li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--sub);line-height:1.5;}
+.rule-list li:last-child{border-bottom:none;}
+.rule-num{font-family:'Orbitron',sans-serif;font-size:16px;color:var(--glow);line-height:1.2;min-width:20px;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-ring"><div class="splash-logo">LVN</div></div>
+  <div class="splash-wordmark">LVN PRO</div>
+  <div class="splash-sub">Volume Profile · AI Trading</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-tab active" onclick="showPage('checklist',this)"><span class="nav-icon">📋</span>CHECK</button>
+  <button class="nav-tab" onclick="showPage('grader',this)"><span class="nav-icon">🤖</span>GRADER</button>
+  <button class="nav-tab" onclick="showPage('calc',this)"><span class="nav-icon">⚡</span>RISK</button>
+  <button class="nav-tab" onclick="showPage('journal',this)"><span class="nav-icon">📒</span>JOURNAL</button>
+  <button class="nav-tab" onclick="showPage('learn',this)"><span class="nav-icon">📚</span>LEARN</button>
+</nav>
+
+<div class="pages">
+
+<!-- ════ CHECKLIST ════ -->
+<div class="page active" id="page-checklist">
+  <div class="page-header">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>Volume Profile · LVN</div>
+    <div class="page-title">TRADE CHECKLIST</div>
+    <div class="page-sub">20 checks · 6 phases · TradingView</div>
+  </div>
+  <div class="timer-pill"><div class="t-dot"></div><span style="font-size:11px">Setup time</span><span class="t-val" id="t-val">00:00</span></div>
+  <div class="prog-wrap">
+    <div class="prog-top"><div class="prog-num" id="p-count">0 <span>/ 20</span></div><div class="prog-pct" id="p-pct">0%</div></div>
+    <div class="prog-track"><div class="prog-fill" id="p-fill" style="width:0%"></div></div>
+    <div class="prog-segs" id="p-segs"></div>
+  </div>
+  <div class="phases" id="phases-container"></div>
+  <div class="final-card" id="final">
+    <div class="final-hdr"><div class="final-dot"></div><div class="final-title">TRADE AUTHORIZED</div></div>
+    <div class="final-sub" id="final-sub">All checks confirmed. Execute with discipline.</div>
+    <div class="final-log-lbl">Log This Trade</div>
+    <textarea class="final-log" id="final-log" placeholder="e.g. Gold long @ 4,535 · stop 4,520 · target 4,580..."></textarea>
+    <button class="btn-enter" onclick="enterTrade()">ENTER TRADE</button>
+    <button class="btn-sec" onclick="resetAll()">RESET CHECKLIST</button>
+  </div>
+  <div class="success-card" id="success">
+    <div class="suc-icon">📈</div>
+    <div class="suc-title">TRADE LOGGED</div>
+    <div class="suc-stats">
+      <div class="stat">Time<b id="s-time">—</b></div>
+      <div class="stat">Score<b id="s-score" style="font-size:12px">—</b></div>
+      <div class="stat">Checks<b id="s-checks">—</b></div>
+    </div>
+    <div class="suc-log" id="suc-log"></div>
+    <div class="suc-note">Manage your risk.<br>Trust the process.<br>Let the setup work.</div>
+    <button class="btn-new" onclick="resetAll()">NEW TRADE →</button>
+  </div>
+</div>
+
+<!-- ════ AI GRADER ════ -->
+<div class="page" id="page-grader">
+  <div class="page-header">
+    <div class="eyebrow" style="color:var(--glow2)"><div class="eyebrow-dot" style="background:var(--glow2);box-shadow:0 0 6px var(--glow2)"></div>Claude AI · TradingView</div>
+    <div class="page-title" style="background:linear-gradient(135deg,#fff,var(--glow2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">AI CHART<br>GRADER</div>
+    <div class="page-sub">Upload your chart · Get an instant LVN grade</div>
+  </div>
+  <div style="padding:0 20px;">
+    <div class="api-key-wrap">
+      <div class="api-key-lbl">🔑 Anthropic API Key</div>
+      <div class="api-key-row">
+        <input type="password" id="api-key-input" class="api-key-input" placeholder="sk-ant-..." oninput="saveApiKey()">
+        <button class="btn-eye" onclick="toggleKeyVis()" id="key-eye">👁</button>
+      </div>
+      <div class="api-key-hint">Get your free key at <strong style="color:var(--glow)">console.anthropic.com</strong> → API Keys. Saved locally on your device only.</div>
+    </div>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept="image/*" onchange="handleUpload(event)" style="display:none">
+      <div class="upload-icon">📊</div>
+      <div class="upload-title">Upload Chart Screenshot</div>
+      <div class="upload-sub">Tap here · Select from gallery<br>PNG or JPG from TradingView</div>
+    </div>
+    <img id="chart-img" class="chart-preview" alt="chart">
+    <button class="btn-grade" id="btn-grade" onclick="gradeChart()">🤖 ANALYZE & GRADE SETUP</button>
+    <button class="btn-reup" id="btn-reup" onclick="resetGrader()">↩ Upload Different Chart</button>
+    <div class="ai-loading" id="ai-loading">
+      <div class="ai-spinner"></div>
+      <div class="loading-txt">ANALYZING CHART...</div>
+      <div style="font-size:10px;color:var(--sub);margin-top:8px;letter-spacing:1px;">Claude is reading your LVN setup</div>
+    </div>
+    <div class="ai-result" id="ai-result">
+      <div class="grade-badge" id="grade-badge">
+        <div class="grade-letter" id="g-letter">—</div>
+        <div><div class="grade-label" id="g-label">Awaiting analysis</div><div class="grade-sub" id="g-sub">Upload a chart to begin</div><div class="grade-total">Score: <b id="g-total" style="color:var(--glow2)">—</b>/50</div></div>
+      </div>
+      <div class="meta-chips" id="g-chips"></div>
+      <div class="bd-title">Breakdown</div>
+      <div id="g-criteria"></div>
+      <div class="verdict-box"><div class="verdict-lbl">AI Verdict</div><div class="verdict-txt" id="g-verdict"></div></div>
+      <div class="kv-row">
+        <div class="kv-card"><div class="kv-lbl">🔑 Key Level</div><div class="kv-val" id="g-keylevel" style="color:var(--green)"></div></div>
+        <div class="kv-card"><div class="kv-lbl">⚠️ Risk</div><div class="kv-val" id="g-risk" style="color:var(--red)"></div></div>
+      </div>
+      <button class="btn-regrade" onclick="resetGrader()">📸 Grade Another Chart</button>
+    </div>
+    <div id="grader-how" class="grader-how">
+      <div class="grader-how-title">How It Works</div>
+      <div class="grader-how-body">1. Paste your API key above<br>2. Screenshot your TradingView chart<br>3. Tap the upload zone<br>4. Select from your gallery<br>5. Claude grades your setup in seconds</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RISK CALC ════ -->
+<div class="page" id="page-calc">
+  <div class="page-header">
+    <div class="eyebrow" style="color:var(--orange)"><div class="eyebrow-dot" style="background:var(--orange);box-shadow:0 0 6px var(--orange)"></div>Position Sizing</div>
+    <div class="page-title" style="background:linear-gradient(135deg,#fff,var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">RISK CALC</div>
+    <div class="page-sub">Never risk more than you plan</div>
+  </div>
+  <div style="padding:0 20px;">
+    <div class="calc-field"><div class="calc-lbl">Account Size ($)</div><input class="calc-input" type="number" id="c-acc" placeholder="10000" oninput="calcRisk()"></div>
+    <div class="calc-field"><div class="calc-lbl">Risk % Per Trade</div><input class="calc-input" type="number" id="c-rsk" placeholder="1" oninput="calcRisk()"></div>
+    <div class="calc-field"><div class="calc-lbl">Entry Price</div><input class="calc-input" type="number" id="c-ent" placeholder="4535.00" oninput="calcRisk()"></div>
+    <div class="calc-field"><div class="calc-lbl">Stop Price</div><input class="calc-input" type="number" id="c-stp" placeholder="4520.00" oninput="calcRisk()"></div>
+    <div class="calc-field"><div class="calc-lbl">Target Price</div><input class="calc-input" type="number" id="c-tgt" placeholder="4580.00" oninput="calcRisk()"></div>
+    <div class="calc-field"><div class="calc-lbl">Contract / Point Value ($)</div><input class="calc-input" type="number" id="c-cv" placeholder="1" oninput="calcRisk()"></div>
+    <div class="calc-result" id="calc-result">
+      <div class="calc-row"><span class="calc-rl">Max $ Risk</span><span class="calc-rv" id="r-risk">—</span></div>
+      <div class="calc-row"><span class="calc-rl">Position Size</span><span class="calc-rv" id="r-size">—</span></div>
+      <div class="calc-row"><span class="calc-rl">Potential Profit</span><span class="calc-rv" id="r-profit">—</span></div>
+      <div class="calc-row"><span class="calc-rl">R:R Ratio</span><span class="calc-rv" id="r-rr">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ JOURNAL ════ -->
+<div class="page" id="page-journal">
+  <div class="page-header">
+    <div class="eyebrow" style="color:var(--gold)"><div class="eyebrow-dot" style="background:var(--gold);box-shadow:0 0 6px var(--gold)"></div>Trade History</div>
+    <div class="page-title" style="background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">JOURNAL</div>
+    <div class="page-sub">Your logged LVN trades</div>
+  </div>
+  <div style="padding:0 20px;" id="journal-wrap"></div>
+</div>
+
+<!-- ════ LEARN ════ -->
+<div class="page" id="page-learn">
+  <div class="page-header">
+    <div class="eyebrow" style="color:var(--gold)"><div class="eyebrow-dot" style="background:var(--gold);box-shadow:0 0 6px var(--gold)"></div>Strategy Education</div>
+    <div class="page-title" style="background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">LEARN</div>
+    <div class="page-sub">LVN · Volume Profile · Auction Market Theory</div>
+  </div>
+
+  <div class="learn-pills">
+    <button class="ch-pill active" style="--c:#00d4ff" onclick="showCh('vp',this)">📊 Vol Profile</button>
+    <button class="ch-pill" style="--c:#7c3aed" onclick="showCh('lvn',this)">🎯 LVN</button>
+    <button class="ch-pill" style="--c:#00ff88" onclick="showCh('entry',this)">📍 Entry</button>
+    <button class="ch-pill" style="--c:#ff3366" onclick="showCh('amt',this)">⚖️ AMT</button>
+    <button class="ch-pill" style="--c:#f59e0b" onclick="showCh('timing',this)">⏰ Timing</button>
+    <button class="ch-pill" style="--c:#f97316" onclick="showCh('patterns',this)">🕯 Patterns</button>
+    <button class="ch-pill" style="--c:#ec4899" onclick="showCh('psych',this)">🧠 Psychology</button>
+    <button class="ch-pill" style="--c:#80cbc4" onclick="showCh('qref',this)">📋 Quick Ref</button>
+  </div>
+
+  <!-- VOL PROFILE -->
+  <div class="ch-sect active" id="ch-vp">
+    <div class="lcard"><div class="lcard-title">📊 What Is Volume Profile?</div><div class="lcard-body">Volume Profile displays <strong>trading activity at specific price levels</strong> — shown as horizontal bars on the left of your chart.<br><br>Unlike standard volume (time-based), Volume Profile shows <em>where</em> the most volume traded, not when. Price moves fast through low-volume areas and slow through high-volume areas.</div></div>
+    <div class="diag-wrap">
+      <div class="diag-header"><div class="diag-title">Volume Profile Anatomy</div></div>
+      <div class="diag-canvas">
+        <svg class="diagram-svg" viewBox="0 0 300 260" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif">
+          <defs>
+            <linearGradient id="hvnGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00d4ff" stop-opacity="0.6"/><stop offset="100%" stop-color="#00d4ff" stop-opacity="0.2"/></linearGradient>
+            <linearGradient id="lvnGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.9"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.4"/></linearGradient>
+            <linearGradient id="normGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4a5568" stop-opacity="0.8"/><stop offset="100%" stop-color="#4a5568" stop-opacity="0.2"/></linearGradient>
+          </defs>
+          <!-- VP bars -->
+          <rect x="8" y="20"  width="20"  height="15" rx="2" fill="url(#normGrad)"/>
+          <rect x="8" y="40"  width="35"  height="15" rx="2" fill="url(#normGrad)"/>
+          <rect x="8" y="60"  width="55"  height="15" rx="2" fill="url(#normGrad)"/>
+          <rect x="8" y="80"  width="90"  height="15" rx="2" fill="url(#normGrad)"/>
+          <rect x="8" y="100" width="68"  height="15" rx="2" fill="url(#normGrad)"/>
+          <!-- HVN -->
+          <rect x="8" y="120" width="130" height="16" rx="3" fill="url(#hvnGrad)"/>
+          <text x="144" y="132" fill="#00d4ff" font-size="9" font-weight="700">◆ POC / HVN</text>
+          <rect x="8" y="141" width="105" height="15" rx="2" fill="url(#normGrad)"/>
+          <!-- LVN -->
+          <rect x="8" y="161" width="10"  height="15" rx="2" fill="url(#lvnGrad)"/>
+          <text x="144" y="173" fill="#f59e0b" font-size="9" font-weight="700">← LVN (thin!)</text>
+          <line x1="20" y1="169" x2="138" y2="169" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3" opacity="0.6"/>
+          <rect x="8" y="181" width="78"  height="15" rx="2" fill="url(#normGrad)"/>
+          <rect x="8" y="201" width="96"  height="15" rx="2" fill="url(#normGrad)"/>
+          <rect x="8" y="221" width="62"  height="15" rx="2" fill="url(#normGrad)"/>
+          <!-- annotations -->
+          <text x="8"  y="14"  fill="#4a5568" font-size="9">PRICE ↑ HIGH</text>
+          <text x="8"  y="252" fill="#4a5568" font-size="9">PRICE ↓ LOW</text>
+          <text x="200" y="100" fill="#00d4ff" font-size="9" font-weight="600">HVN = Slow</text>
+          <text x="200" y="112" fill="#4a5568" font-size="9">orders absorb</text>
+          <text x="200" y="170" fill="#f59e0b" font-size="9" font-weight="600">LVN = Fast</text>
+          <text x="200" y="182" fill="#4a5568" font-size="9">no orders here</text>
+        </svg>
+      </div>
+      <div class="diag-legend">
+        <div class="dl-item"><div class="dl-dot" style="background:#00d4ff"></div>HVN</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#f59e0b"></div>LVN</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#4a5568"></div>Normal</div>
+      </div>
+    </div>
+    <div class="concept-grid">
+      <div class="concept-card"><div class="cc-icon">🔵</div><div class="cc-title">HVN</div><div class="cc-body">High Volume Node. Heavy trading. Acts as support/resistance. Price slows here.</div></div>
+      <div class="concept-card"><div class="cc-icon">🟡</div><div class="cc-title">LVN</div><div class="cc-body">Low Volume Node. Very little agreement. Price moves fast — like a vacuum.</div></div>
+      <div class="concept-card"><div class="cc-icon">💎</div><div class="cc-title">POC</div><div class="cc-body">Point of Control. Single price with most volume. Strongest magnet on chart.</div></div>
+      <div class="concept-card"><div class="cc-icon">📐</div><div class="cc-title">VALUE AREA</div><div class="cc-body">Range with 70% of all volume. Inside = accepted. Outside = opportunity.</div></div>
+    </div>
+    <div class="lcard"><div class="lcard-title">🔧 TradingView Setup</div><div class="lcard-body">1. Open chart → click <strong>Indicators</strong><br>2. Search <strong>"Volume Profile"</strong><br>3. Select <strong>Fixed Range</strong> or <strong>Visible Range</strong><br>4. Set Row Size to <strong>24–48 rows</strong><br>5. Enable <strong>Value Area</strong> and <strong>POC line</strong><br>6. Thin bars = your LVNs</div></div>
+  </div>
+
+  <!-- LVN BASICS -->
+  <div class="ch-sect" id="ch-lvn">
+    <div class="lcard"><div class="lcard-title">🎯 Why Does the LVN Work?</div><div class="lcard-body">An LVN is a price level where <strong>buyers and sellers could not agree</strong> — so very little volume traded there. When price returns, there are <em>no resting orders</em> to slow it down.<br><br>Think of it as a vacuum. Price gets sucked through quickly, heading to the next heavy area (HVN).</div></div>
+    <!-- Interactive LVN diagram -->
+    <div class="diag-wrap">
+      <div class="diag-header">
+        <div class="diag-title">LVN Trade Mechanics</div>
+        <div class="diag-tabs">
+          <button class="diag-tab active" onclick="switchDiag('long',this)">LONG</button>
+          <button class="diag-tab" onclick="switchDiag('short',this)">SHORT</button>
+        </div>
+      </div>
+      <div class="diag-canvas" id="diag-canvas">
+        <!-- LONG diagram -->
+        <svg id="diag-long" class="diagram-svg" viewBox="0 0 300 220" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif" font-size="9">
+          <defs>
+            <linearGradient id="bullC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ff88"/><stop offset="100%" stop-color="#00d4ff"/></linearGradient>
+          </defs>
+          <!-- zones -->
+          <rect x="6" y="8"   width="72" height="26" rx="4" fill="rgba(0,212,255,0.08)" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.4"/>
+          <text x="84" y="22" fill="#00d4ff" font-weight="700" font-size="9">TARGET HVN</text>
+          <text x="84" y="32" fill="#4a5568" font-size="9">price slows here</text>
+          <rect x="6" y="88"  width="12" height="22" rx="4" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="84" y="97" fill="#f59e0b" font-weight="700" font-size="9">LVN ENTRY ZONE</text>
+          <text x="84" y="108" fill="#4a5568" font-size="9">↑ price enters here</text>
+          <rect x="6" y="162" width="68" height="26" rx="4" fill="rgba(0,212,255,0.08)" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.4"/>
+          <text x="84" y="176" fill="#00d4ff" font-weight="700" font-size="9">SUPPORT HVN / STOP</text>
+          <!-- approach candles -->
+          <rect x="172" y="168" width="9" height="16" rx="1" fill="#00ff88" opacity="0.7"/>
+          <rect x="185" y="155" width="9" height="22" rx="1" fill="#00ff88" opacity="0.85"/>
+          <!-- ENTRY candle -->
+          <rect x="198" y="84"  width="9" height="30" rx="1" fill="url(#bullC)"/>
+          <line x1="202" y1="78" x2="202" y2="118" stroke="#00ff88" stroke-width="1.5"/>
+          <!-- fast move -->
+          <rect x="211" y="44"  width="9" height="38" rx="1" fill="#00ff88" opacity="0.85"/>
+          <rect x="224" y="16"  width="9" height="28" rx="1" fill="#00ff88" opacity="0.9"/>
+          <!-- lines -->
+          <line x1="152" y1="88"  x2="295" y2="88"  stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,3"/>
+          <line x1="152" y1="118" x2="295" y2="118" stroke="#ff3366" stroke-width="1" stroke-dasharray="5,3"/>
+          <line x1="152" y1="21"  x2="295" y2="21"  stroke="#00ff88" stroke-width="1" stroke-dasharray="5,3"/>
+          <text x="154" y="84"  fill="#f59e0b" font-weight="600">ENTRY</text>
+          <text x="154" y="130" fill="#ff3366" font-weight="600">STOP</text>
+          <text x="154" y="17"  fill="#00ff88" font-weight="600">TARGET</text>
+          <!-- arrow -->
+          <path d="M202 82 L202 50" stroke="#f59e0b" stroke-width="2" fill="none"/>
+          <polygon points="198,52 202,42 206,52" fill="#f59e0b"/>
+          <text x="212" y="42" fill="#f59e0b">FAST ↑</text>
+          <!-- R:R -->
+          <line x1="288" y1="21" x2="288" y2="118" stroke="#4a5568" stroke-width="1"/>
+          <text x="268" y="72" fill="#4a5568">R:R</text>
+          <text x="264" y="83" fill="#00ff88" font-weight="700">3:1 ✓</text>
+        </svg>
+        <!-- SHORT diagram (hidden) -->
+        <svg id="diag-short" class="diagram-svg" viewBox="0 0 300 220" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif" font-size="9" style="display:none">
+          <defs>
+            <linearGradient id="bearC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3366"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient>
+          </defs>
+          <rect x="6" y="8"   width="68" height="26" rx="4" fill="rgba(0,212,255,0.08)" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.4"/>
+          <text x="82" y="22" fill="#00d4ff" font-weight="700" font-size="9">RESISTANCE HVN / STOP</text>
+          <rect x="6" y="88"  width="12" height="22" rx="4" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="82" y="97" fill="#f59e0b" font-weight="700" font-size="9">LVN ENTRY ZONE</text>
+          <text x="82" y="108" fill="#4a5568" font-size="9">↓ price enters here</text>
+          <rect x="6" y="162" width="72" height="26" rx="4" fill="rgba(0,212,255,0.08)" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.4"/>
+          <text x="82" y="176" fill="#00d4ff" font-weight="700" font-size="9">TARGET HVN</text>
+          <!-- approach from above -->
+          <rect x="172" y="18"  width="9" height="16" rx="1" fill="#ff3366" opacity="0.7"/>
+          <rect x="185" y="30"  width="9" height="20" rx="1" fill="#ff3366" opacity="0.85"/>
+          <!-- ENTRY candle -->
+          <rect x="198" y="88"  width="9" height="28" rx="1" fill="url(#bearC)"/>
+          <line x1="202" y1="82" x2="202" y2="120" stroke="#ff3366" stroke-width="1.5"/>
+          <!-- fast move down -->
+          <rect x="211" y="126" width="9" height="34" rx="1" fill="#ff3366" opacity="0.85"/>
+          <rect x="224" y="155" width="9" height="28" rx="1" fill="#ff3366" opacity="0.9"/>
+          <!-- lines -->
+          <line x1="152" y1="88"  x2="295" y2="88"  stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,3"/>
+          <line x1="152" y1="80"  x2="295" y2="80"  stroke="#ff3366" stroke-width="1" stroke-dasharray="5,3"/>
+          <line x1="152" y1="175" x2="295" y2="175" stroke="#00ff88" stroke-width="1" stroke-dasharray="5,3"/>
+          <text x="154" y="84"  fill="#f59e0b" font-weight="600">ENTRY</text>
+          <text x="154" y="75"  fill="#ff3366" font-weight="600">STOP</text>
+          <text x="154" y="171" fill="#00ff88" font-weight="600">TARGET</text>
+          <path d="M202 118 L202 150" stroke="#f59e0b" stroke-width="2" fill="none"/>
+          <polygon points="198,148 202,158 206,148" fill="#f59e0b"/>
+          <text x="212" y="168" fill="#f59e0b">FAST ↓</text>
+          <line x1="288" y1="88" x2="288" y2="175" stroke="#4a5568" stroke-width="1"/>
+          <text x="268" y="133" fill="#4a5568">R:R</text>
+          <text x="264" y="144" fill="#00ff88" font-weight="700">3:1 ✓</text>
+        </svg>
+      </div>
+      <div class="diag-legend">
+        <div class="dl-item"><div class="dl-dot" style="background:#00ff88"></div>Bull candle</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#ff3366"></div>Bear candle</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#00d4ff"></div>HVN zone</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#f59e0b"></div>Entry / LVN</div>
+      </div>
+    </div>
+    <div class="lhl" style="--hc:#00ff88">✅ <strong>Valid LVN:</strong> Clearly thin bar, visible gap between two HVNs, at least 5–10 ticks wide.</div>
+    <div class="lhl" style="--hc:#ff3366">❌ <strong>Invalid:</strong> 3+ consolidation candles inside zone — LVN is being accepted and losing power.</div>
+    <div class="lhl" style="--hc:#f59e0b">⚡ <strong>Key insight:</strong> The thinner the LVN, the faster price moves. Never trade an LVN forming in real time.</div>
+  </div>
+
+  <!-- ENTRY RULES -->
+  <div class="ch-sect" id="ch-entry">
+    <div class="lcard"><div class="lcard-title">📍 All 7 Entry Conditions</div><div class="lcard-body">Every valid LVN trade needs ALL of these. Missing even one reduces your edge significantly.</div></div>
+    <!-- Interactive entry diagram with tabs -->
+    <div class="diag-wrap">
+      <div class="diag-header">
+        <div class="diag-title">Entry Anatomy</div>
+        <div class="diag-tabs">
+          <button class="diag-tab active" onclick="switchEntry('long',this)">LONG</button>
+          <button class="diag-tab" onclick="switchEntry('short',this)">SHORT</button>
+        </div>
+      </div>
+      <div class="diag-canvas">
+        <svg id="entry-long" class="diagram-svg" viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif" font-size="9">
+          <!-- VP bars left -->
+          <rect x="4" y="10"  width="45" height="14" rx="2" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.5"/>
+          <rect x="4" y="80"  width="8"  height="14" rx="2" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="1"/>
+          <rect x="4" y="155" width="40" height="14" rx="2" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.5"/>
+          <text x="4" y="9"   fill="#00d4ff" font-size="8">HVN TARGET</text>
+          <text x="4" y="79"  fill="#f59e0b" font-size="8">LVN ZONE</text>
+          <text x="4" y="154" fill="#00d4ff" font-size="8">HVN SUPPORT</text>
+          <!-- candles -->
+          <rect x="130" y="158" width="10" height="14" rx="1" fill="#00ff88" opacity="0.6"/>
+          <rect x="144" y="146" width="10" height="18" rx="1" fill="#00ff88" opacity="0.8"/>
+          <!-- entry candle -->
+          <rect x="158" y="77"  width="10" height="28" rx="1" fill="#00ff88"/>
+          <line x1="163" y1="70" x2="163" y2="109" stroke="#00ff88" stroke-width="1.5"/>
+          <!-- label entry candle -->
+          <text x="170" y="75" fill="#f59e0b" font-weight="600">① ENTRY</text>
+          <!-- fast up -->
+          <rect x="172" y="42"  width="10" height="34" rx="1" fill="#00ff88" opacity="0.85"/>
+          <rect x="186" y="16"  width="10" height="26" rx="1" fill="#00ff88" opacity="0.9"/>
+          <!-- h-lines -->
+          <line x1="55" y1="80"  x2="290" y2="80"  stroke="#f59e0b"  stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="55" y1="108" x2="290" y2="108" stroke="#ff3366"  stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="55" y1="17"  x2="290" y2="17"  stroke="#00ff88"  stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="56" y="76"  fill="#f59e0b">ENTRY</text>
+          <text x="56" y="120" fill="#ff3366">② STOP beyond LVN</text>
+          <text x="56" y="13"  fill="#00ff88">③ TARGET next HVN</text>
+          <!-- R:R brace -->
+          <line x1="284" y1="17" x2="284" y2="108" stroke="#4a5568" stroke-width="1"/>
+          <text x="260" y="65" fill="#00ff88" font-weight="700">3:1 ✓</text>
+          <!-- vol spike label -->
+          <text x="143" y="196" fill="#f59e0b" font-size="8">④ VOL SPIKE</text>
+          <!-- fake vol bars below -->
+          <rect x="130" y="185" width="8" height="6"  rx="1" fill="#4a5568" opacity="0.5"/>
+          <rect x="143" y="183" width="8" height="8"  rx="1" fill="#4a5568" opacity="0.5"/>
+          <rect x="158" y="176" width="8" height="15" rx="1" fill="#f59e0b" opacity="0.7"/>
+          <rect x="172" y="183" width="8" height="8"  rx="1" fill="#00ff88" opacity="0.5"/>
+          <rect x="186" y="185" width="8" height="6"  rx="1" fill="#00ff88" opacity="0.5"/>
+        </svg>
+        <svg id="entry-short" class="diagram-svg" viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif" font-size="9" style="display:none">
+          <rect x="4" y="10"  width="45" height="14" rx="2" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.5"/>
+          <rect x="4" y="80"  width="8"  height="14" rx="2" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="1"/>
+          <rect x="4" y="155" width="40" height="14" rx="2" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.5"/>
+          <text x="4" y="9"   fill="#00d4ff" font-size="8">HVN / STOP ABOVE</text>
+          <text x="4" y="79"  fill="#f59e0b" font-size="8">LVN ZONE</text>
+          <text x="4" y="154" fill="#00d4ff" font-size="8">HVN TARGET</text>
+          <rect x="130" y="18"  width="10" height="14" rx="1" fill="#ff3366" opacity="0.6"/>
+          <rect x="144" y="28"  width="10" height="18" rx="1" fill="#ff3366" opacity="0.8"/>
+          <rect x="158" y="80"  width="10" height="26" rx="1" fill="#ff3366"/>
+          <line x1="163" y1="74" x2="163" y2="110" stroke="#ff3366" stroke-width="1.5"/>
+          <text x="170" y="78" fill="#f59e0b" font-weight="600">① ENTRY</text>
+          <rect x="172" y="112" width="10" height="30" rx="1" fill="#ff3366" opacity="0.85"/>
+          <rect x="186" y="140" width="10" height="26" rx="1" fill="#ff3366" opacity="0.9"/>
+          <line x1="55" y1="80"  x2="290" y2="80"  stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="55" y1="73"  x2="290" y2="73"  stroke="#ff3366" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="55" y1="162" x2="290" y2="162" stroke="#00ff88" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="56" y="76"  fill="#f59e0b">ENTRY</text>
+          <text x="56" y="68"  fill="#ff3366">② STOP beyond LVN</text>
+          <text x="56" y="176" fill="#00ff88">③ TARGET next HVN</text>
+          <line x1="284" y1="80" x2="284" y2="162" stroke="#4a5568" stroke-width="1"/>
+          <text x="260" y="124" fill="#00ff88" font-weight="700">3:1 ✓</text>
+          <rect x="130" y="185" width="8" height="6"  rx="1" fill="#4a5568" opacity="0.5"/>
+          <rect x="143" y="183" width="8" height="8"  rx="1" fill="#4a5568" opacity="0.5"/>
+          <rect x="158" y="175" width="8" height="16" rx="1" fill="#f59e0b" opacity="0.7"/>
+          <rect x="172" y="183" width="8" height="8"  rx="1" fill="#ff3366" opacity="0.5"/>
+          <text x="143" y="196" fill="#f59e0b" font-size="8">④ VOL SPIKE</text>
+        </svg>
+      </div>
+      <div class="diag-legend">
+        <div class="dl-item"><div class="dl-dot" style="background:#f59e0b"></div>Entry zone</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#ff3366"></div>Stop</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#00ff88"></div>Target</div>
+        <div class="dl-item"><div class="dl-dot" style="background:#00d4ff"></div>HVN</div>
+      </div>
+    </div>
+    <div class="lcard">
+      <ul class="rule-list">
+        <li><span class="rule-num">1</span><div><strong style="color:var(--text)">LVN Pre-identified</strong><br>Mark it before the session. Never spot it as price is testing it.</div></li>
+        <li><span class="rule-num">2</span><div><strong style="color:var(--text)">Price Enters the LVN</strong><br>Not approaching — actually inside the zone. Edge is the trigger.</div></li>
+        <li><span class="rule-num">3</span><div><strong style="color:var(--text)">Confirmation Candle</strong><br>Strong directional close: engulfing, hammer, shooting star.</div></li>
+        <li><span class="rule-num">4</span><div><strong style="color:var(--text)">HVN Target Visible</strong><br>Next HVN must be clearly identifiable. No clear HVN = skip trade.</div></li>
+        <li><span class="rule-num">5</span><div><strong style="color:var(--text)">R:R Minimum 2:1</strong><br>Target distance must be 2× stop distance. No exceptions.</div></li>
+        <li><span class="rule-num">6</span><div><strong style="color:var(--text)">Volume Above Average</strong><br>Trigger candle volume above recent average. Low volume = weak.</div></li>
+        <li><span class="rule-num">7</span><div><strong style="color:var(--text)">Stop Beyond LVN</strong><br>Stop on the OTHER side of the LVN — not inside it.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- AMT -->
+  <div class="ch-sect" id="ch-amt">
+    <div class="lcard"><div class="lcard-title">⚖️ Auction Market Theory</div><div class="lcard-body">AMT is the foundation behind Volume Profile. Markets are continuous two-sided auctions. The market's one goal: <strong>find the price that maximises trade</strong>.<br><br>When it finds that price → it stays (HVN). When it doesn't → it moves fast (LVN).</div></div>
+    <div class="concept-grid">
+      <div class="concept-card"><div class="cc-icon">⚖️</div><div class="cc-title">BALANCE</div><div class="cc-body">Buyers and sellers agree. High volume. Range-bound. HVN territory.</div></div>
+      <div class="concept-card"><div class="cc-icon">🚀</div><div class="cc-title">IMBALANCE</div><div class="cc-body">One side dominates. Low volume. Price moves fast to find new balance.</div></div>
+      <div class="concept-card"><div class="cc-icon">✅</div><div class="cc-title">ACCEPTANCE</div><div class="cc-body">Price stays in range. Volume builds. Market confirms fair value.</div></div>
+      <div class="concept-card"><div class="cc-icon">❌</div><div class="cc-title">REJECTION</div><div class="cc-body">Price leaves quickly. Little volume. Market says "unfair." Sharp move follows.</div></div>
+    </div>
+    <div class="diag-wrap">
+      <div class="diag-header"><div class="diag-title">The Market Cycle (AMT)</div></div>
+      <div class="diag-canvas">
+        <svg class="diagram-svg" viewBox="0 0 300 180" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif" font-size="9">
+          <rect x="8"   y="70"  width="72" height="38" rx="8" fill="rgba(0,212,255,0.08)" stroke="#00d4ff" stroke-width="1"/>
+          <text x="44"  y="86"  fill="#00d4ff" text-anchor="middle" font-weight="700" font-size="10">BALANCE</text>
+          <text x="44"  y="100" fill="#4a5568" text-anchor="middle">HVN · Slow</text>
+          <rect x="114" y="14"  width="72" height="38" rx="8" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
+          <text x="150" y="30"  fill="#f59e0b" text-anchor="middle" font-weight="700" font-size="10">IMBALANCE</text>
+          <text x="150" y="44"  fill="#4a5568" text-anchor="middle">LVN · Fast</text>
+          <rect x="220" y="70"  width="72" height="38" rx="8" fill="rgba(0,255,136,0.08)" stroke="#00ff88" stroke-width="1"/>
+          <text x="256" y="86"  fill="#00ff88" text-anchor="middle" font-weight="700" font-size="10">NEW BALANCE</text>
+          <text x="256" y="100" fill="#4a5568" text-anchor="middle">HVN · Slow</text>
+          <rect x="114" y="126" width="72" height="38" rx="8" fill="rgba(255,51,102,0.08)" stroke="#ff3366" stroke-width="1"/>
+          <text x="150" y="142" fill="#ff3366" text-anchor="middle" font-weight="700" font-size="10">REJECTION</text>
+          <text x="150" y="156" fill="#4a5568" text-anchor="middle">Back to origin</text>
+          <path d="M80 83 Q97 33 114 33" stroke="#f59e0b" stroke-width="1.5" fill="none" marker-end="url(#arrowAmt)"/>
+          <path d="M186 33 Q203 76 220 82" stroke="#00ff88" stroke-width="1.5" fill="none" marker-end="url(#arrowAmt)"/>
+          <path d="M256 108 Q203 136 186 141" stroke="#ff3366" stroke-width="1.5" fill="none" marker-end="url(#arrowAmt)"/>
+          <path d="M114 141 Q76 133 44 108" stroke="#00d4ff" stroke-width="1.5" fill="none" marker-end="url(#arrowAmt)"/>
+          <defs><marker id="arrowAmt" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#4a5568"/></marker></defs>
+        </svg>
+      </div>
+    </div>
+    <div class="lhl" style="--hc:#7c3aed">🔑 <strong>LVN in AMT:</strong> You trade the transition from Balance → Imbalance → New Balance. Your trade rides the market finding new fair value.</div>
+    <div class="lcard"><div class="lcard-title">📐 The 80% Value Area Rule</div><div class="lcard-body">If price opens outside the Value Area and re-enters within the first 30 minutes, there is an <strong>80% chance it will traverse the entire Value Area</strong>.<br><br><strong>VAH</strong> (Value Area High) = resistance from below.<br><strong>VAL</strong> (Value Area Low) = support from above.<br><br><em>LVNs near VAH or VAL carry extra power</em> — institutions defend these boundaries.</div></div>
+  </div>
+
+  <!-- TIMING -->
+  <div class="ch-sect" id="ch-timing">
+    <div class="lcard"><div class="lcard-title">⏰ Session Timing</div><div class="lcard-body">Time of day dramatically affects LVN setup probability. Not all sessions are equal.</div></div>
+    <div class="time-grid">
+      <div class="time-row"><span class="tbadge prime">★ PRIME</span><div><div class="tperiod">9:30 – 10:30</div><div class="tdesc">RTH open. Highest volume, most institutional activity. Best LVN tests of the day.</div></div></div>
+      <div class="time-row"><span class="tbadge strong">◆ STRONG</span><div><div class="tperiod">10:30 – 11:15</div><div class="tdesc">Post-open settling. Trend establishing. Often the cleanest setups.</div></div></div>
+      <div class="time-row"><span class="tbadge mod">○ MODERATE</span><div><div class="tperiod">11:15 – 13:00</div><div class="tdesc">Lunch lull. Volume drops. Reduce size. Tighten R:R to 3:1.</div></div></div>
+      <div class="time-row"><span class="tbadge strong">◆ STRONG</span><div><div class="tperiod">13:00 – 14:30</div><div class="tdesc">Afternoon session. London close flows. Second-best window.</div></div></div>
+      <div class="time-row"><span class="tbadge prime">★ PRIME</span><div><div class="tperiod">14:30 – 15:30</div><div class="tdesc">Power hour. Final directional moves. Highest afternoon volume.</div></div></div>
+      <div class="time-row"><span class="tbadge avoid">✕ AVOID</span><div><div class="tperiod">15:45 – 16:00</div><div class="tdesc">MOC orders. Erratic moves. Manage existing trades only.</div></div></div>
+      <div class="time-row"><span class="tbadge avoid">✕ AVOID</span><div><div class="tperiod">Overnight</div><div class="tdesc">Thin volume. LVN violations less meaningful. High caution.</div></div></div>
+      <div class="time-row"><span class="tbadge avoid">✕ AVOID</span><div><div class="tperiod">News Events</div><div class="tdesc">30 min before/after CPI, FOMC, NFP. Wait for resolution.</div></div></div>
+    </div>
+  </div>
+
+  <!-- PATTERNS -->
+  <div class="ch-sect" id="ch-patterns">
+    <div class="lcard"><div class="lcard-title">🕯 Best Candle Patterns at LVN</div><div class="lcard-body">These patterns formed inside or at the edge of an LVN give the highest probability entries. Always wait for the candle to <strong>close</strong> before entering.</div></div>
+    <div class="patt-grid">
+      <div class="patt-card">
+        <svg viewBox="0 0 50 70" width="50" height="70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="26" width="10" height="18" rx="1" fill="#ff3366"/><line x1="23" y1="22" x2="23" y2="47" stroke="#ff3366" stroke-width="1.2"/>
+          <rect x="12" y="14" width="16" height="32" rx="1" fill="#00ff88"/><line x1="20" y1="10" x2="20" y2="50" stroke="#00ff88" stroke-width="1.2"/>
+        </svg>
+        <div class="patt-name">BULL ENGULF</div><div class="patt-rating">⭐⭐⭐⭐⭐</div><div class="patt-dir" style="color:#00ff88">LONG ↑</div>
+      </div>
+      <div class="patt-card">
+        <svg viewBox="0 0 50 70" width="50" height="70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="20" width="10" height="18" rx="1" fill="#00ff88"/><line x1="23" y1="16" x2="23" y2="42" stroke="#00ff88" stroke-width="1.2"/>
+          <rect x="12" y="28" width="16" height="32" rx="1" fill="#ff3366"/><line x1="20" y1="22" x2="20" y2="65" stroke="#ff3366" stroke-width="1.2"/>
+        </svg>
+        <div class="patt-name">BEAR ENGULF</div><div class="patt-rating">⭐⭐⭐⭐⭐</div><div class="patt-dir" style="color:#ff3366">SHORT ↓</div>
+      </div>
+      <div class="patt-card">
+        <svg viewBox="0 0 50 70" width="50" height="70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="19" y="26" width="10" height="12" rx="1" fill="#00ff88"/><line x1="24" y1="20" x2="24" y2="40" stroke="#00ff88" stroke-width="1.2"/><line x1="24" y1="38" x2="24" y2="58" stroke="#00ff88" stroke-width="1.5"/>
+        </svg>
+        <div class="patt-name">HAMMER</div><div class="patt-rating">⭐⭐⭐⭐</div><div class="patt-dir" style="color:#00ff88">LONG ↑</div>
+      </div>
+      <div class="patt-card">
+        <svg viewBox="0 0 50 70" width="50" height="70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="19" y="40" width="10" height="12" rx="1" fill="#ff3366"/><line x1="24" y1="15" x2="24" y2="44" stroke="#ff3366" stroke-width="1.5"/><line x1="24" y1="50" x2="24" y2="58" stroke="#ff3366" stroke-width="1.2"/>
+        </svg>
+        <div class="patt-name">SHOOTING STAR</div><div class="patt-rating">⭐⭐⭐⭐</div><div class="patt-dir" style="color:#ff3366">SHORT ↓</div>
+      </div>
+      <div class="patt-card">
+        <svg viewBox="0 0 60 70" width="60" height="70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6"  y="18" width="10" height="20" rx="1" fill="#ff3366"/><line x1="11" y1="14" x2="11" y2="42" stroke="#ff3366" stroke-width="1"/>
+          <rect x="22" y="38" width="8"  height="8"  rx="1" fill="#f59e0b"/><line x1="26" y1="34" x2="26" y2="50" stroke="#f59e0b" stroke-width="1"/>
+          <rect x="36" y="24" width="10" height="20" rx="1" fill="#00ff88"/><line x1="41" y1="20" x2="41" y2="48" stroke="#00ff88" stroke-width="1"/>
+        </svg>
+        <div class="patt-name">MORNING STAR</div><div class="patt-rating">⭐⭐⭐⭐⭐</div><div class="patt-dir" style="color:#00ff88">LONG ↑</div>
+      </div>
+      <div class="patt-card">
+        <svg viewBox="0 0 50 70" width="50" height="70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="19" y="35" width="10" height="3" rx="1" fill="#4a5568"/><line x1="24" y1="18" x2="24" y2="55" stroke="#4a5568" stroke-width="1.5"/>
+        </svg>
+        <div class="patt-name">DOJI</div><div class="patt-rating">⭐⭐</div><div class="patt-dir" style="color:#4a5568">WAIT FOR NEXT</div>
+      </div>
+    </div>
+    <div class="lhl" style="--hc:#f59e0b">⚡ Always wait for candle <strong>close</strong> before entering. An open candle can still invalidate the pattern.</div>
+  </div>
+
+  <!-- PSYCHOLOGY -->
+  <div class="ch-sect" id="ch-psych">
+    <div class="lcard"><div class="lcard-title">🧠 Trading Psychology</div><div class="lcard-body">The LVN strategy requires patience to wait and decisiveness to act. Most traders fail at one of these.</div></div>
+    <div class="psych-card"><div class="psych-q">"Price is near the LVN — get in early?"</div><div class="psych-a">No. Near is not at. Every early entry corrupts the strategy. Entering early widens your stop and destroys R:R. Always wait.</div></div>
+    <div class="psych-card"><div class="psych-q">"I missed the hammer. Can I still enter?"</div><div class="psych-a">If the trade is 50%+ toward target — it's gone. Never chase. Mark the level, wait for the next LVN. There will always be another.</div></div>
+    <div class="psych-card"><div class="psych-q">"Price is chopping inside the LVN. Hold?"</div><div class="psych-a">3+ candles of indecision in an LVN = early warning it's being accepted. Exit at breakeven. Protecting capital is as valuable as winning.</div></div>
+    <div class="psych-card"><div class="psych-q">"I had 3 losing trades. Keep going?"</div><div class="psych-a">No. Your 3% daily loss limit exists for this exact moment. Hard stop. Come back tomorrow with a clear head.</div></div>
+    <div class="psych-card"><div class="psych-q">"R:R is 1.8:1 but setup is perfect. Take it?"</div><div class="psych-a">No. Rules exist for hard moments. A strict 2:1 filter outperforms 1.8:1 over hundreds of trades. Miss this one.</div></div>
+    <div class="psych-card"><div class="psych-q">"Price hit my target. Hold for more?"</div><div class="psych-a">Take your planned profit. Holding past targets turns a systematic strategy into gambling. Discipline at exit = discipline at entry.</div></div>
+  </div>
+
+  <!-- QUICK REF -->
+  <div class="ch-sect" id="ch-qref">
+    <div class="lcard"><div class="lcard-title">📋 Entry Rules</div>
+      <table class="qref-table">
+        <tr><th>Rule</th><th>Requirement</th></tr>
+        <tr><td>LVN identified pre-market</td><td style="color:#00ff88">Required</td></tr>
+        <tr><td>Price enters LVN zone</td><td style="color:#00ff88">Required</td></tr>
+        <tr><td>Confirmation candle</td><td style="color:#00ff88">Required</td></tr>
+        <tr><td>HVN target visible</td><td style="color:#00ff88">Required</td></tr>
+        <tr><td>Minimum R:R</td><td>2:1</td></tr>
+        <tr><td>Volume on trigger candle</td><td>Above avg</td></tr>
+      </table>
+    </div>
+    <div class="lcard"><div class="lcard-title">🛡️ Risk Rules</div>
+      <table class="qref-table">
+        <tr><th>Rule</th><th>Value</th></tr>
+        <tr><td>Max risk per trade</td><td>1%</td></tr>
+        <tr><td>Daily loss limit</td><td style="color:#ff3366">3%</td></tr>
+        <tr><td>Max trades per day</td><td>3</td></tr>
+        <tr><td>Partial profit at</td><td>1:1</td></tr>
+        <tr><td>Move stop to BE after</td><td>Partial fill</td></tr>
+      </table>
+    </div>
+    <div class="lcard"><div class="lcard-title">⭐ Pattern Ratings</div>
+      <table class="qref-table">
+        <tr><th>Pattern</th><th>Rating</th></tr>
+        <tr><td>Bull/Bear Engulfing</td><td>⭐⭐⭐⭐⭐</td></tr>
+        <tr><td>Morning/Evening Star</td><td>⭐⭐⭐⭐⭐</td></tr>
+        <tr><td>Hammer / Shooting Star</td><td>⭐⭐⭐⭐</td></tr>
+        <tr><td>Doji (wait for next)</td><td style="color:#4a5568">⭐⭐</td></tr>
+      </table>
+    </div>
+    <div class="lhl" style="--hc:#00ff88">📌 Before every trade, run through every rule mentally. The edge compounds over hundreds of disciplined trades.</div>
+  </div>
+
+</div><!-- /page-learn -->
+</div><!-- /pages -->
+
+<script>
+// ═══════ DATA ═══════
+const PHASES=[
+  {icon:"🔍",title:"FIND THE LVN",color:"#00d4ff",checks:["Volume Profile is loaded","Clear thin/empty node visible","HVNs visible above AND below","LVN is at least 10 ticks wide","No other LVN within 5 ticks"]},
+  {icon:"📊",title:"MARKET CONTEXT",color:"#7c3aed",checks:["Trend direction identified","Price approaching — not through — LVN","No major news in next 30 mins","Session is active (not dead hours)"]},
+  {icon:"📍",title:"ENTRY SIGNAL",color:"#f59e0b",checks:["Price at the edge of the LVN","Strong directional candle confirms","Volume picking up on the move","No large absorption blocking"]},
+  {icon:"🛡️",title:"STOP LOSS",color:"#ff3366",checks:["Stop on OTHER side of LVN","Stop NOT inside the LVN","Risk is 1–2% of account max","R:R is at least 2:1"]},
+  {icon:"🎯",title:"TARGET",color:"#00ff88",checks:["Target is next HVN","Target is marked on chart","Nothing blocking the path"]},
+  {icon:"⚡",title:"EXECUTE",color:"#f97316",checks:["All 5 phases confirmed","Stop & target orders set","Mind is calm — zero FOMO"]},
+];
+const TOTAL=PHASES.reduce((a,p)=>a+p.checks.length,0);
+let cState={},notes={},submitted=false;
+let timerSecs=0,timerOn=false,timerInt=null;
+let journal=[];
+try{journal=JSON.parse(localStorage.getItem('lvn_journal')||'[]');}catch(e){}
+let imgB64=null;
+
+// ═══════ SPLASH ═══════
+window.addEventListener('load',()=>{
+  setTimeout(()=>{const s=document.getElementById('splash');s.classList.add('hide');setTimeout(()=>s.remove(),800);},2400);
+  try{const k=localStorage.getItem('lvn_api_key');if(k)document.getElementById('api-key-input').value=k;}catch(e){}
+});
+
+// ═══════ NAV ═══════
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='journal')renderJournal();
+}
+
+// ═══════ LEARN CHAPTERS ═══════
+function showCh(id,btn){
+  document.querySelectorAll('.ch-sect').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.ch-pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ch-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════ INTERACTIVE DIAGRAMS ═══════
+function switchDiag(dir,btn){
+  document.querySelectorAll('#diag-canvas .diag-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('diag-long').style.display=dir==='long'?'block':'none';
+  document.getElementById('diag-short').style.display=dir==='short'?'block':'none';
+}
+function switchEntry(dir,btn){
+  btn.closest('.diag-wrap').querySelectorAll('.diag-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('entry-long').style.display=dir==='long'?'block':'none';
+  document.getElementById('entry-short').style.display=dir==='short'?'block':'none';
+}
+
+// ═══════ TIMER ═══════
+function startTimer(){if(timerOn)return;timerOn=true;timerInt=setInterval(()=>{timerSecs++;const m=String(Math.floor(timerSecs/60)).padStart(2,'0');const s=String(timerSecs%60).padStart(2,'0');document.getElementById('t-val').textContent=m+':'+s;},1000);}
+function stopTimer(){clearInterval(timerInt);timerOn=false;}
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+// ═══════ CHECKLIST ═══════
+function isOn(pi,ci){return !!cState[pi+'-'+ci];}
+function phaseDone(pi){return PHASES[pi].checks.every((_,ci)=>isOn(pi,ci));}
+function totalOn(){return Object.values(cState).filter(Boolean).length;}
+function allDone(){return totalOn()===TOTAL;}
+function getScore(){const p=totalOn()/TOTAL;if(p===1)return{l:"A+ PERFECT",c:"#00ff88"};if(p>=.85)return{l:"A STRONG",c:"#00ff88"};if(p>=.70)return{l:"B GOOD",c:"#00d4ff"};if(p>=.50)return{l:"C WEAK",c:"#f59e0b"};return{l:"D NO TRADE",c:"#ff3366"};}
+
+function toggle(pi,ci){
+  if(submitted)return;
+  startTimer();
+  const k=pi+'-'+ci;cState[k]=!cState[k];
+  const el=document.getElementById('ci-'+pi+'-'+ci);
+  if(el){el.classList.toggle('on',cState[k]);el.querySelector('.box-chk').textContent=cState[k]?'✓':'';}
+  updateProgress();
+  document.getElementById('phase-'+pi)?.classList.toggle('complete',phaseDone(pi));
+  if(phaseDone(pi)&&pi<PHASES.length-1){setTimeout(()=>{closeAllBodies();openBody(pi+1);document.getElementById('phase-'+(pi+1))?.scrollIntoView({behavior:'smooth',block:'nearest'});},420);}
+  if(allDone()){const sc=getScore();document.getElementById('final-sub').textContent='Score: '+sc.l+' · '+fmtTime(timerSecs);document.getElementById('final').classList.add('show');setTimeout(()=>document.getElementById('final').scrollIntoView({behavior:'smooth',block:'nearest'}),100);}
+  else document.getElementById('final').classList.remove('show');
+}
+
+function updateProgress(){
+  const tc=totalOn(),pct=Math.round((tc/TOTAL)*100);
+  document.getElementById('p-count').innerHTML=tc+' <span>/ '+TOTAL+'</span>';
+  document.getElementById('p-fill').style.width=pct+'%';
+  const pe=document.getElementById('p-pct');pe.textContent=pct+'%';pe.style.color=allDone()?'#00ff88':pct>50?'#00d4ff':'var(--sub)';
+  document.querySelectorAll('.seg').forEach((s,i)=>s.classList.toggle('on',i<tc));
+}
+
+function enterTrade(){
+  stopTimer();submitted=true;
+  const log=document.getElementById('final-log').value.trim();
+  const sc=getScore();
+  document.getElementById('s-time').textContent=fmtTime(timerSecs);
+  document.getElementById('s-score').textContent=sc.l.split(' ')[0];
+  document.getElementById('s-score').style.color=sc.c;
+  document.getElementById('s-checks').textContent=totalOn()+'/'+TOTAL;
+  document.getElementById('final').classList.remove('show');
+  if(log){const sl=document.getElementById('suc-log');sl.textContent=log;sl.style.display='block';}
+  document.getElementById('success').classList.add('show');
+  const entry={date:new Date().toLocaleString(),log,score:sc.l,time:fmtTime(timerSecs),checks:totalOn()};
+  journal.unshift(entry);
+  try{localStorage.setItem('lvn_journal',JSON.stringify(journal.slice(0,50)));}catch(e){}
+}
+
+function resetAll(){
+  cState={};notes={};submitted=false;timerSecs=0;stopTimer();
+  document.getElementById('t-val').textContent='00:00';
+  document.getElementById('final-log').value='';
+  document.getElementById('suc-log').style.display='none';
+  document.getElementById('final').classList.remove('show');
+  document.getElementById('success').classList.remove('show');
+  PHASES.forEach((_,pi)=>{
+    PHASES[pi].checks.forEach((_,ci)=>{const el=document.getElementById('ci-'+pi+'-'+ci);if(el){el.classList.remove('on');el.querySelector('.box-chk').textContent='';}});
+    document.getElementById('phase-'+pi)?.classList.remove('complete');
+    const nt=document.getElementById('note-'+pi);if(nt)nt.value='';
+  });
+  updateProgress();closeAllBodies();openBody(0);
+  document.getElementById('page-checklist').scrollTo({top:0,behavior:'smooth'});
+}
+
+function closeAllBodies(){PHASES.forEach((_,i)=>{const b=document.getElementById('body-'+i);if(b)b.style.display='none';});}
+function openBody(i){const b=document.getElementById('body-'+i);if(b)b.style.display='block';}
+function toggleBody(pi){const b=document.getElementById('body-'+pi);if(b)b.style.display=b.style.display==='none'?'block':'none';}
+
+function buildChecklist(){
+  document.getElementById('p-segs').innerHTML=Array.from({length:TOTAL},(_,i)=>'<div class="seg" id="seg-'+i+'"></div>').join('');
+  document.getElementById('phases-container').innerHTML=PHASES.map((p,pi)=>`
+    <div class="phase-card" id="phase-${pi}" style="--c:${p.color}">
+      <div class="phase-hdr" onclick="toggleBody(${pi})">
+        <div class="phase-hdr-l">
+          <div class="phase-n">${String(pi+1).padStart(2,'0')}</div>
+          <div class="phase-icon">${p.icon}</div>
+          <div class="phase-title">${p.title}</div>
+        </div>
+        <div class="phase-badge">✓ DONE</div>
+      </div>
+      <div class="phase-body" id="body-${pi}" style="display:${pi===0?'block':'none'}">
+        ${p.checks.map((c,ci)=>`<div class="check-item" id="ci-${pi}-${ci}" style="--c:${p.color}" onclick="toggle(${pi},${ci})"><div class="box"><span class="box-chk"></span></div><div class="check-label">${c}</div></div>`).join('')}
+        <div class="phase-notes"><div class="notes-lbl">Notes</div><textarea class="notes-ta" id="note-${pi}" placeholder="Your observations for this phase..." oninput="notes[${pi}]=this.value"></textarea></div>
+      </div>
+    </div>`).join('');
+}
+buildChecklist();
+
+// ═══════ API KEY ═══════
+function saveApiKey(){try{const k=document.getElementById('api-key-input').value.trim();if(k)localStorage.setItem('lvn_api_key',k);else localStorage.removeItem('lvn_api_key');}catch(e){}}
+function toggleKeyVis(){const i=document.getElementById('api-key-input'),e=document.getElementById('key-eye');i.type=i.type==='password'?'text':'password';e.textContent=i.type==='password'?'👁':'🙈';}
+
+// ═══════ AI GRADER ═══════
+function handleUpload(e){
+  const f=e.target.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    imgB64=ev.target.result.split(',')[1];
+    const img=document.getElementById('chart-img');img.src=ev.target.result;img.classList.add('show');
+    document.getElementById('btn-grade').classList.add('show');document.getElementById('btn-reup').classList.add('show');
+    document.getElementById('upload-zone').style.display='none';document.getElementById('grader-how').style.display='none';
+  };
+  reader.readAsDataURL(f);
+}
+
+async function gradeChart(){
+  if(!imgB64)return;
+  const apiKey=(document.getElementById('api-key-input').value.trim());
+  if(!apiKey||!apiKey.startsWith('sk-')){alert('Please enter your Anthropic API key.\n\nGet it free at console.anthropic.com → API Keys');return;}
+  document.getElementById('btn-grade').disabled=true;
+  document.getElementById('ai-loading').classList.add('show');
+  document.getElementById('ai-result').classList.remove('show');
+  const prompt=`You are a professional trader specializing in Volume Profile and LVN strategies on TradingView. Analyze this chart. Score each 0-10: 1.LVN Visibility 2.Market Context 3.Momentum & Entry 4.Risk Structure 5.Target Clarity. Respond ONLY with valid JSON no extra text: {"grade":"A","gradeLabel":"Strong LVN Setup","gradeSub":"4 of 5 criteria met","gradeColor":"#00ff88","totalScore":38,"instrument":"Gold","timeframe":"15m","direction":"Long","criteria":[{"name":"LVN Visibility","score":8,"color":"#00ff88","note":"one sentence"},{"name":"Market Context","score":7,"color":"#00d4ff","note":"one sentence"},{"name":"Momentum & Entry","score":6,"color":"#00d4ff","note":"one sentence"},{"name":"Risk Structure","score":5,"color":"#f59e0b","note":"one sentence"},{"name":"Target Clarity","score":7,"color":"#00d4ff","note":"one sentence"}],"verdict":"2-3 sentences specific recommendation.","keyLevel":"key price level","risk":"one specific warning"} Grades:A+(45-50)A(40-44)B(32-39)C(22-31)D(<22). Colors:A+/A=#00ff88 B=#00d4ff C=#f59e0b D=#ff3366. Criterion:8-10=#00ff88 6-7=#00d4ff 4-5=#f59e0b 0-3=#ff3366.`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-opus-4-6",max_tokens:1200,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:imgB64}},{type:"text",text:prompt}]}]})});
+    if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.error?.message||'API error '+res.status);}
+    const data=await res.json();
+    const raw=data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    renderGrade(JSON.parse(raw));
+  }catch(e){document.getElementById('ai-loading').classList.remove('show');document.getElementById('btn-grade').disabled=false;alert('Analysis failed: '+e.message);console.error(e);}
+}
+
+function renderGrade(r){
+  document.getElementById('ai-loading').classList.remove('show');
+  const gc=r.gradeColor;
+  const badge=document.getElementById('grade-badge');
+  badge.style.background='color-mix(in srgb,'+gc+' 6%,transparent)';
+  badge.style.border='1px solid color-mix(in srgb,'+gc+' 30%,transparent)';
+  badge.style.borderRadius='16px';
+  document.getElementById('g-letter').textContent=r.grade;document.getElementById('g-letter').style.color=gc;
+  document.getElementById('g-letter').style.textShadow='0 0 20px '+gc;
+  document.getElementById('g-label').textContent=r.gradeLabel;document.getElementById('g-label').style.color=gc;
+  document.getElementById('g-sub').textContent=r.gradeSub;
+  document.getElementById('g-total').textContent=r.totalScore;document.getElementById('g-total').style.color=gc;
+  document.getElementById('g-chips').innerHTML='<div class="chip">📈 '+r.instrument+'</div><div class="chip">⏱ '+r.timeframe+'</div><div class="chip">'+(r.direction==='Long'?'🟢':'🔴')+' '+r.direction+'</div>';
+  document.getElementById('g-criteria').innerHTML=r.criteria.map(c=>'<div class="criterion"><div class="crit-hdr"><span class="crit-name">'+c.name+'</span><span class="crit-score" style="color:'+c.color+'">'+c.score+'/10</span></div><div class="crit-track"><div class="crit-fill" style="width:'+(c.score*10)+'%;background:'+c.color+';box-shadow:0 0 6px '+c.color+'44"></div></div><div class="crit-note">'+c.note+'</div></div>').join('');
+  document.getElementById('g-verdict').textContent=r.verdict;
+  document.getElementById('g-keylevel').textContent=r.keyLevel;
+  document.getElementById('g-risk').textContent=r.risk;
+  document.getElementById('ai-result').classList.add('show');
+  document.getElementById('btn-grade').style.display='none';document.getElementById('btn-reup').style.display='none';
+}
+
+function resetGrader(){
+  imgB64=null;document.getElementById('chart-img').classList.remove('show');document.getElementById('chart-img').src='';
+  document.getElementById('btn-grade').classList.remove('show');document.getElementById('btn-grade').disabled=false;document.getElementById('btn-grade').style.display='';
+  document.getElementById('btn-reup').classList.remove('show');document.getElementById('btn-reup').style.display='';
+  document.getElementById('ai-result').classList.remove('show');document.getElementById('ai-loading').classList.remove('show');
+  document.getElementById('upload-zone').style.display='';document.getElementById('grader-how').style.display='';
+  document.getElementById('file-input').value='';
+}
+
+// ═══════ RISK CALC ═══════
+function calcRisk(){
+  const a=parseFloat(document.getElementById('c-acc').value),r=parseFloat(document.getElementById('c-rsk').value),en=parseFloat(document.getElementById('c-ent').value),st=parseFloat(document.getElementById('c-stp').value),tg=parseFloat(document.getElementById('c-tgt').value),cv=parseFloat(document.getElementById('c-cv').value)||1;
+  const res=document.getElementById('calc-result');if(!a||!r||!en||!st){res.classList.remove('show');return;}
+  const maxR=a*(r/100),sd=Math.abs(en-st),rpu=sd*cv,size=rpu>0?Math.floor(maxR/rpu):0;
+  res.classList.add('show');
+  document.getElementById('r-risk').textContent='$'+maxR.toFixed(2);
+  document.getElementById('r-size').textContent=size>0?size+' unit'+(size!==1?'s':''):'< 1';
+  if(tg){const pd=Math.abs(en-tg),profit=size*pd*cv,rr=(pd/sd).toFixed(2);document.getElementById('r-profit').textContent='$'+profit.toFixed(2);document.getElementById('r-rr').textContent='1 : '+rr;document.getElementById('r-rr').style.color=rr>=2?'#00ff88':'#ff3366';}
+}
+
+// ═══════ JOURNAL ═══════
+function renderJournal(){
+  const wrap=document.getElementById('journal-wrap');
+  if(!journal.length){wrap.innerHTML='<div class="journal-empty"><div class="je-icon">📒</div><div class="je-text">No trades logged yet.<br>Complete a checklist and hit<br>"Enter Trade" to log your first trade.</div></div>';return;}
+  const scoreColor=s=>s.includes('A')?'#00ff88':s.includes('B')?'#00d4ff':s.includes('C')?'#f59e0b':'#ff3366';
+  wrap.innerHTML=journal.map(t=>`<div class="trade-card">
+    <div class="trade-hdr"><div class="trade-date">${t.date}</div>
+    <div class="trade-score" style="color:${scoreColor(t.score)};background:${scoreColor(t.score)}15;border:1px solid ${scoreColor(t.score)}33;">${t.score}</div></div>
+    ${t.log?`<div class="trade-log">${t.log}</div>`:''}
+    <div class="trade-meta"><span class="trade-tag">⏱ ${t.time}</span><span class="trade-tag">✓ ${t.checks}/${TOTAL}</span></div>
+  </div>`).join('')+'<button class="btn-clear" onclick="clearJournal()">CLEAR ALL TRADES</button>';
+}
+function clearJournal(){if(!confirm('Clear all?'))return;journal=[];try{localStorage.removeItem('lvn_journal');}catch(e){}renderJournal();}
+
+// ═══════ SERVICE WORKER ═══════
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+</script>
+</body>
+</html>
